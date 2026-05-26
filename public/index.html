@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Shortener</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 480px;
+            margin: 80px auto;
+            padding: 0 16px;
+        }
+        h1 { margin-bottom: 24px; }
+        label { display: block; margin-bottom: 4px; font-weight: bold; }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 16px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 8px 16px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        #result { margin-top: 24px; }
+        #result a { font-size: 1.1rem; }
+        #error { margin-top: 24px; color: red; }
+    </style>
+</head>
+<body>
+    <h1>Link Shortener</h1>
+
+    <form id="shorten-form">
+        <label for="url">URL</label>
+        <input type="text" id="url" placeholder="https://example.com | example.com" required>
+
+        <label for="short-code">Short code</label>
+        <input type="text" id="short-code" placeholder="e.g. gh" required>
+
+        <button type="submit">Shorten</button>
+    </form>
+
+    <div id="result" hidden>
+        Short link: <a id="short-link" href="#"></a>
+    </div>
+
+    <div id="error" hidden></div>
+
+    <script>
+        const form = document.getElementById('shorten-form');
+        const resultDiv = document.getElementById('result');
+        const shortLink = document.getElementById('short-link');
+        const errorDiv = document.getElementById('error');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            resultDiv.hidden = true;
+            errorDiv.hidden = true;
+
+            const url = document.getElementById('url').value;
+            const short_code = document.getElementById('short-code').value;
+
+            const response = await fetch('/shorten', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url, short_code }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                const link = `${window.location.origin}/${data.short_code}`;
+                shortLink.href = link;
+                shortLink.textContent = link;
+                resultDiv.hidden = false;
+            } else {
+                errorDiv.textContent = data.error;
+                errorDiv.hidden = false;
+            }
+        });
+    </script>
+</body>
+</html>
